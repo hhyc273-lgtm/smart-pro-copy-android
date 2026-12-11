@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Smart Pro Copy</string>
+    <string name="accessibility_service_description">خدمة اختيارية للوصول إلى النصوص التي تسمح بها التطبيقات. لا تجمع البيانات ولا ترسلها.</string>
+</resources>
