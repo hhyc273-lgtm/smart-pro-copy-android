@@ -7,8 +7,14 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,7 +55,16 @@ private fun SmartProCopyApp() {
     var dark by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var used by remember { mutableIntStateOf(0) }
-    val history = remember { mutableStateListOf<CopyItem>() }
+    val history = remember {
+        mutableStateListOf<CopyItem>().apply {
+            val prefs = context.getSharedPreferences("smart_pro_copy", Context.MODE_PRIVATE)
+            repeat(10) { index ->
+                prefs.getString("history_$index", null)?.let {
+                    add(CopyItem(it, if (ar) "من السجل المحفوظ" else "Saved history"))
+                }
+            }
+        }
+    }
     val ar = language == AppLanguage.AR
 
     MaterialTheme(
@@ -119,6 +134,16 @@ private fun SmartProCopyApp() {
     }
 }
 
+private fun saveCopyHistory(context: Context, history: List<CopyItem>) {
+    val prefs = context.getSharedPreferences("smart_pro_copy", Context.MODE_PRIVATE)
+    prefs.edit().apply {
+        (0 until 10).forEach { remove("history_$it") }
+        history.take(10).forEachIndexed { index, item ->
+            putString("history_$index", item.text)
+        }
+    }.apply()
+}
+
 @Composable
 private fun HomeScreen(
     ar: Boolean,
@@ -130,6 +155,26 @@ private fun HomeScreen(
     onUsed: () -> Unit,
     padding: PaddingValues
 ) {
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val image = InputImage.fromFilePath(context, uri)
+                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                    .process(image)
+                    .addOnSuccessListener { result ->
+                        onInput(result.text)
+                        Toast.makeText(context, if (ar) "تم استخراج النص من الصورة" else "Text extracted from image", Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(context, if (ar) "تعذر قراءة الصورة" else "Could not read image", Toast.LENGTH_LONG).show()
+                    }
+            }.onFailure {
+                Toast.makeText(context, if (ar) "تعذر فتح الصورة" else "Could not open image", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     LazyColumn(
         Modifier.fillMaxSize().padding(padding).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -180,6 +225,7 @@ private fun HomeScreen(
                                     )
                                     while (history.size > 10)
                                         history.removeAt(history.lastIndex)
+                                    saveCopyHistory(context, history)
                                     onUsed()
                                 }
                             },
@@ -198,6 +244,9 @@ private fun HomeScreen(
                             enabled = input.isNotBlank()
                         ) {
                             Text(if (ar) "تنظيف" else "Clean")
+                        }
+                        OutlinedButton(onClick = { imagePicker.launch("image/*") }) {
+                            Text(if (ar) "استخراج من صورة" else "OCR image")
                         }
                     }
                 }
