@@ -230,8 +230,8 @@ private fun HomeScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        if (ar) "يمكنك تفعيل خدمة إمكانية الوصول من إعدادات أندرويد. الخدمة لا تجمع النصوص في هذه النسخة."
-                        else "You can enable the accessibility service in Android settings. This build does not collect screen text."
+                        if (ar) "فعّل خدمة إمكانية الوصول ليظهر زر النسخ العائم فوق التطبيقات. عند تحديد نص ثم الضغط على الزر يمكنك تنظيفه ونسخه."
+                        else "Enable the accessibility service to show the floating copy bubble over other apps. Select text, tap the bubble, then clean or copy it."
                     )
                     OutlinedButton(
                         onClick = {
