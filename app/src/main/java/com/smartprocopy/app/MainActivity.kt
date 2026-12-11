@@ -55,6 +55,7 @@ private fun SmartProCopyApp() {
     var dark by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var used by remember { mutableIntStateOf(0) }
+    val ar = language == AppLanguage.AR
     val history = remember {
         mutableStateListOf<CopyItem>().apply {
             val prefs = context.getSharedPreferences("smart_pro_copy", Context.MODE_PRIVATE)
@@ -65,7 +66,6 @@ private fun SmartProCopyApp() {
             }
         }
     }
-    val ar = language == AppLanguage.AR
 
     MaterialTheme(
         colorScheme = if (dark)
