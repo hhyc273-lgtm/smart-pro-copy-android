@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -292,21 +291,6 @@ private fun HomeScreen(
                         Text(
                             if (ar) "فتح إعدادات إمكانية الوصول"
                             else "Open Accessibility settings"
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                    Uri.parse("package:${context.packageName}")
-                                )
-                            )
-                        }
-                    ) {
-                        Text(
-                            if (ar) "إعداد الظهور فوق التطبيقات"
-                            else "Overlay permission settings"
                         )
                     }
                 }
