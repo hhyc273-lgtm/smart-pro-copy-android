@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100707">
+<title>محاكاة تعطل النظام</title>
+<style>
+:root{color-scheme:dark;--red:#ff3030;--bg:#100707}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:#fff}
+body{display:grid;place-items:center;padding:20px}
+main{width:min(100%,520px);text-align:center}
+.panel{background:linear-gradient(160deg,#261010,#100707 70%);border:1px solid #632020;border-radius:22px;padding:28px 22px;box-shadow:0 18px 60px #0009}
+.mark{font-size:42px;margin-bottom:8px}
+h1{font-size:clamp(25px,7vw,38px);margin:8px 0 12px}
+p{color:#d7baba;line-height:1.8}
+button{border:0;border-radius:13px;padding:14px 22px;font-size:17px;font-weight:700;cursor:pointer;background:#c92828;color:white;margin:8px}
+button.secondary{background:#342222;color:#fff;border:1px solid #765050}
+.small{font-size:13px;color:#b99}
+#stage{display:none;position:fixed;inset:0;z-index:5;background:#170606;padding:24px;place-items:center;text-align:center}
+#stage.active{display:grid}
+.stage-inner{width:min(100%,560px)}
+.alert{color:#ff4a4a;font-weight:900;letter-spacing:.08em;font-size:13px}
+#headline{font-size:clamp(30px,8vw,52px);color:#ff3d3d;margin:18px 0}
+#timer{font-size:clamp(54px,15vw,86px);font-weight:900;font-variant-numeric:tabular-nums}
+#status{color:#ffc2c2;min-height:52px}
+.bar{height:8px;background:#542020;border-radius:20px;overflow:hidden;margin:20px 0}
+#progress{height:100%;width:0;background:#ff3d3d;transition:width .2s linear}
+#escape{position:fixed;bottom:16px;left:16px;z-index:8;font-size:14px;padding:10px 14px;background:#2b2222;border:1px solid #aaa;color:white}
+#reveal{display:none;color:#fff;font-size:18px;line-height:1.8}
+#reveal strong{color:#ffb1b1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <section class="panel" id="intro">
+  <div class="mark">🛡️</div>
+  <div class="alert">SAFE PRANK · SIMULATION</div>
+  <h1>محاكاة تعطل النظام</h1>
+  <p>تجربة مزحة مرئية على هذا الجهاز فقط. لا يوجد اختراق أو وصول إلى بياناتك، ويمكنك الخروج في أي وقت.</p>
+  <button id="start">ابدأ التجربة</button>
+  <p class="small">ستبدأ بعد الضغط على الزر بعدّ تنازلي مدته 10 ثوانٍ.</p>
+ </section>
+</main>
+<section id="stage" aria-live="polite">
+ <div class="stage-inner">
+  <div class="alert" id="tag">SYSTEM SECURITY ALERT · DEMO</div>
+  <h2 id="headline">تم اختراقك بنجاح!</h2>
+  <div id="timer">00:10</div>
+  <div class="bar"><div id="progress"></div></div>
+  <p id="status">جارٍ تشغيل المحاكاة التجريبية...</p>
+  <div id="reveal">😂 <strong>وقعت بالمقلب!</strong><br>هذه مجرد محاكاة داخل صفحة ويب، هاتفك سليم.</div>
+ </div>
+</section>
+<button id="escape" class="secondary" hidden>خروج آمن ✕</button>
+<script>
+const startBtn=document.getElementById('start'),stage=document.getElementById('stage'),intro=document.getElementById('intro'),timer=document.getElementById('timer'),progress=document.getElementById('progress'),statusText=document.getElementById('status'),headline=document.getElementById('headline'),reveal=document.getElementById('reveal'),escapeBtn=document.getElementById('escape');
+let interval=null,timeout=null,fullscreenRequested=false;
+function leave(){
+ if(interval)clearInterval(interval);if(timeout)clearTimeout(timeout);
+ stage.classList.remove('active');escapeBtn.hidden=true;document.body.style.overflow='';
+ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+ intro.style.display='block';timer.textContent='00:10';progress.style.width='0%';headline.textContent='تم اختراقك بنجاح!';statusText.textContent='جارٍ تشغيل المحاكاة التجريبية...';reveal.style.display='none';stage.style.background='#170606';fullscreenRequested=false;
+}
+escapeBtn.addEventListener('click',leave);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')leave();});
+startBtn.addEventListener('click',async()=>{
+ intro.style.display='none';stage.classList.add('active');escapeBtn.hidden=false;document.body.style.overflow='hidden';
+ try{if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();fullscreenRequested=true;}}catch(e){}
+ let remaining=10;timer.textContent='00:10';
+ interval=setInterval(()=>{
+  remaining--;timer.textContent='00:'+String(Math.max(0,remaining)).padStart(2,'0');progress.style.width=((10-remaining)/10*100)+'%';
+  if(remaining<=0){clearInterval(interval);headline.textContent='تعذّر استكمال النظام!';statusText.textContent='محاكاة توقف مؤقت للواجهة...';stage.style.background='#310707';timer.textContent='•••';
+   timeout=setTimeout(()=>{headline.textContent='انتهت المحاكاة';timer.textContent='✓';statusText.textContent='';reveal.style.display='block';stage.style.background='#170606';},5000);
+  }
+ },1000);
+});
+document.addEventListener('fullscreenchange',()=>{if(fullscreenRequested&&!document.fullscreenElement&&stage.classList.contains('active'))leave();});
+</script>
+</body>
+</html>
